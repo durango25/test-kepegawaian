@@ -93,39 +93,6 @@ Route::middleware(['auth:sanctum', 'active_user', 'verified', 'update_last_activ
         Route::delete('/presensi/{id}', [Api\PresensiController::class, 'destroy'])->name('presensi.destroy');
     });
 
-    // // Route Module Jabatan
-    // Route::prefix('jabatan')->name('jabatan.')->middleware(['is_change_password', 'users:1'])->group(function () {
-    //     Route::get('get-count-data', [Api\JabatanController::class, 'get_count_data'])->name('count-data');
-    //     Route::get('get-data', [Api\JabatanController::class, 'get_data'])->name('data');
-    //     Route::post('detail', [Api\JabatanController::class, 'get_detail'])->name('detail');
-    //     Route::post('create', [Api\JabatanController::class, 'act_create'])->name('create');
-    //     Route::put('update', [Api\JabatanController::class, 'act_update'])->name('update');
-    //     Route::delete('delete', [Api\JabatanController::class, 'act_delete'])->name('delete');
-    //     Route::get('export', [Api\JabatanController::class, 'act_export'])->name('export');
-    // });
-
-    // // Route Module Pegawai
-    // Route::prefix('pegawai')->name('pegawai.')->middleware(['is_change_password', 'users:1,2'])->group(function () {
-    //     Route::get('get-count-data', [Api\PegawaiController::class, 'get_count_data'])->name('count-data');
-    //     Route::get('get-data', [Api\PegawaiController::class, 'get_data'])->name('data');
-    //     Route::post('detail', [Api\PegawaiController::class, 'get_detail'])->name('detail');
-    //     Route::post('create', [Api\PegawaiController::class, 'act_create'])->name('create');
-    //     Route::put('update', [Api\PegawaiController::class, 'act_update'])->name('update');
-    //     Route::delete('delete', [Api\PegawaiController::class, 'act_delete'])->name('delete');
-    //     Route::get('export', [Api\PegawaiController::class, 'act_export'])->name('export');
-    // });
-
-    // // Route Module Presensi
-    // Route::prefix('presensi')->name('presensi.')->middleware(['is_change_password', 'users:1,2'])->group(function () {
-    //     Route::get('get-count-data', [Api\PresensiController::class, 'get_count_data'])->name('count-data');
-    //     Route::get('get-data', [Api\PresensiController::class, 'get_data'])->name('data');
-    //     Route::post('detail', [Api\PresensiController::class, 'get_detail'])->name('detail');
-    //     Route::post('create', [Api\PresensiController::class, 'act_create'])->name('create');
-    //     Route::put('update', [Api\PresensiController::class, 'act_update'])->name('update');
-    //     Route::delete('delete', [Api\PresensiController::class, 'act_delete'])->name('delete');
-    //     Route::get('export', [Api\PresensiController::class, 'act_export'])->name('export');
-    // });
-
     // Route Module Dashboard
     Route::get('/dashboard', [Api\DashboardController::class, 'index']);
 
