@@ -93,10 +93,10 @@ Route::middleware(['auth:sanctum', 'active_user', 'verified', 'update_last_activ
         Route::delete('/presensi/{id}', [Api\PresensiController::class, 'destroy'])->name('presensi.destroy');
     });
 
-    // Route Module Dashboard
-    Route::get('/dashboard', [Api\DashboardController::class, 'index']);
-
     // Route Report
-    Route::get('/laporan/gaji', [Api\LaporanController::class, 'gajiBulanan']);
+    Route::get('/laporan/gaji', [Api\LaporanController::class, 'gajiBulanan'])->name('report.gaji-bulanan');
+
+    // Route Module Dashboard
+    // Route::get('/dashboard', [Api\DashboardController::class, 'index']);
 });
 // End Route Auth Verified
