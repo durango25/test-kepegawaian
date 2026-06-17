@@ -8,14 +8,13 @@ use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 use App\Models\Presensi;
-use App\Services\GajiService;
-use App\Http\Requests\PegawaiRequest;
+use App\Http\Requests\PresensiRequest;
 
 class PresensiController extends Controller
 {
     public $module = 'presensi';
 
-    public function __construct(protected GajiService $gajiService) {}
+    public function __construct() {}
 
     public function index(Request $request)
     {
@@ -45,22 +44,28 @@ class PresensiController extends Controller
         }
     }
 
-    public function store(PegawaiRequest $request)
+    public function store(PresensiRequest $request)
     {
         DB::beginTransaction();
         try {
             $data = [
-                'nama' => $request->nama,
-                'gelar' => $request->gelar,
-                'id_jabatan' => $request->id_jabatan,
+                'id_pegawai' => $request->id_pegawai,
+                'tanggal' => $request->tanggal,
+                'status_hadir' => $request->status_hadir,
+                'jam_masuk' => $request->jam_masuk,
+                'jam_keluar' => $request->jam_keluar,
+                'jam_masuk_normal' => $request->jam_masuk_normal ?? '09:00:00',
+                'jam_keluar_normal' => $request->jam_keluar_normal ?? '17:00:00',
+                'terlambat_menit' => $request->terlambat_menit,
+                'lembur_menit' => $request->lembur_menit,
             ];
-            $pegawai = Pegawai::create($data);
+            $presensi = Presensi::create($data);
 
             DB::commit();
             return response()->json([
                 'success' => true,
                 'message' => 'Berhasil menambah data ' . $this->module . ' !',
-                'data' => $pegawai->only(['id_pegawai', 'nama', 'gelar', 'id_jabatan']),
+                'data' => $presensi->only(['id_presensi', 'id_pegawai', 'tanggal', 'status_hadir', 'jam_masuk', 'jam_keluar', 'jam_masuk_normal', 'jam_keluar_normal', 'terlambat_menit', 'lembur_menit']),
             ], 200);
         } catch (\Exception $ex) {
             DB::rollback();
@@ -72,16 +77,16 @@ class PresensiController extends Controller
     {
         try {
             $user = $request->user();
-            if ($user->level != 1 && (string) $user->id_pegawai !== $id) {
-                return response()->json(['message' => 'Forbidden !'], 403);
-            }
-
-            $pegawai = Pegawai::with(['jabatan:id_jabatan,nama_jabatan'])->findOrFail($id, ['id_pegawai', 'nama', 'gelar', 'id_jabatan']);
+            $presensi = Presensi::with(['pegawai:id_pegawai,nama,gelar,id_jabatan'])
+                ->when($user->level != 1, function ($q) use ($user) {
+                    $q->where('id_pegawai', $user->id_pegawai);
+                })
+                ->findOrFail($id);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Berhasil get detail ' . $this->module . ' !',
-                'data' => $pegawai
+                'data' => $presensi
             ], 200);
         } catch (ModelNotFoundException $ex) {
             return response()->json(['success' => false, 'message' => 'Data tidak ditemukan !'], 404);
@@ -90,24 +95,29 @@ class PresensiController extends Controller
         }
     }
 
-    public function update(PegawaiRequest $request, string $id)
+    public function update(PresensiRequest $request, string $id)
     {
         DB::beginTransaction();
         try {
-            $pegawai = Pegawai::findOrFail($id);
+            $presensi = Presensi::findOrFail($id);
 
             $data = [
-                'nama' => $request->nama,
-                'gelar' => $request->gelar,
-                'id_jabatan' => $request->id_jabatan,
+                'tanggal' => $request->tanggal,
+                'status_hadir' => $request->status_hadir,
+                'jam_masuk' => $request->jam_masuk,
+                'jam_keluar' => $request->jam_keluar,
+                'jam_masuk_normal' => $request->jam_masuk_normal ?? '09:00:00',
+                'jam_keluar_normal' => $request->jam_keluar_normal ?? '17:00:00',
+                'terlambat_menit' => $request->terlambat_menit,
+                'lembur_menit' => $request->lembur_menit,
             ];
-            $pegawai->update($data);
+            $presensi->update($data);
 
             DB::commit();
             return response()->json([
                 'success' => true,
                 'message' => 'Berhasil mengubah data ' . $this->module . ' !',
-                'data' => $pegawai->only(['id_pegawai', 'nama', 'gelar', 'id_jabatan']),
+                'data' => $presensi->only(['id_presensi', 'id_pegawai', 'tanggal', 'status_hadir', 'jam_masuk', 'jam_keluar', 'jam_masuk_normal', 'jam_keluar_normal', 'terlambat_menit', 'lembur_menit']),
             ], 200);
         } catch (ModelNotFoundException $ex) {
             DB::rollback();
@@ -122,8 +132,8 @@ class PresensiController extends Controller
     {
         DB::beginTransaction();
         try {
-            $pegawai = Pegawai::findOrFail($id);
-            $pegawai->delete();
+            $presensi = Presensi::findOrFail($id);
+            $presensi->delete();
 
             DB::commit();
             return response()->json([
@@ -136,34 +146,6 @@ class PresensiController extends Controller
         } catch (\Exception $ex) {
             DB::rollback();
             return response()->json(['success' => false, 'message' => 'Gagal menghapus data ' . $this->module . ', ' . addslashes($ex->getMessage())], 500);
-        }
-    }
-
-    /**
-     * GET /pegawai/{id}/gaji?bulan=MM&tahun=YYYY -> rekap gaji.
-     */
-    public function gaji(Request $request, string $id)
-    {
-        try {
-            $user = $request->user();
-
-            if ($user->level != 1 && (string) $user->id_pegawai !== $id) {
-                return response()->json(['message' => 'Forbidden !'], 403);
-            }
-
-            $bulan = (int) $request->query('bulan', now()->month);
-            $tahun = (int) $request->query('tahun', now()->year);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Berhasil mengambil data gaji ' . $this->module . ' (ID : ' . $id . ')  bulan ' . $bulan . ' tahun ' . $tahun . ' !',
-                'data' => $this->gajiService->rekap((int) $id, $bulan, $tahun),
-            ], 200);
-        } catch (ModelNotFoundException $ex) {
-            DB::rollback();
-            return response()->json(['success' => false, 'message' => 'Data tidak ditemukan !'], 404);
-        } catch (\Exception $ex) {
-            return response()->json(['success' => false, 'message' => 'Gagal mengambil data gaji ' . $this->module . ', ' . addslashes($ex->getMessage())], 500);
         }
     }
 }

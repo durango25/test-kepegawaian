@@ -88,15 +88,39 @@ Aplikasi akan berjalan pada:
 http://localhost:8000 / http://test-kepegawaian.test
 ```
 
+## Akun Demo
+
+Gunakan akun berikut untuk login dan menguji fitur aplikasi:
+
+**Email** : hanggarabimapramesti@example.com
+
+**Password** : Password123-
+
+### Langkah Login
+
+1. Jalankan aplikasi Laravel.
+2. Buka endpoint atau halaman login yang tersedia.
+3. Masukkan email dan password di atas.
+4. Klik tombol **Login**.
+5. Setelah berhasil login, Anda dapat mengakses fitur yang tersedia sesuai hak akses akun.
+
+> **Catatan:** Akun demo ini dibuat untuk kebutuhan pengujian aplikasi. Silakan jalankan `php artisan migrate:fresh --seed` untuk mengembalikan data awal apabila diperlukan.
+
 ## Dokumentasi API
 
-Seluruh endpoint API dapat diakses melalui route yang telah disediakan pada file:
+Seluruh endpoint REST API yang tersedia dapat dilihat pada file:
 
 ```php
 routes/api.php
 ```
 
-dan Collection Postman pada file **"Teknikal Test Kepegawaian.postman_collection.json"**
+Untuk mempermudah pengujian API, repository ini juga menyertakan Collection Postman:
+
+```text
+Technical Tes - Backend Kepegawaian - Aptika Kominfo DIY.postman_collection.json
+```
+
+Import file collection tersebut ke Postman untuk mencoba seluruh endpoint yang telah disediakan.
 
 ## Seeder
 
@@ -115,7 +139,7 @@ php artisan migrate:fresh --seed
 
 ## Catatan
 
-Project ini dibuat untuk tujuan technical test pada Diskominfo DIY Provinsi Jogja.
+Project ini dibuat untuk tujuan Technical Tes - Backend Kepegawaian - Aptika Kominfo DIY .
 
 ## Author
 
